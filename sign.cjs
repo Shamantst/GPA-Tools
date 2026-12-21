@@ -1,0 +1,11 @@
+const fs=require("node:fs"), crypto=require("node:crypto");
+const [keyPath,id,version,title,xmlPath]=process.argv.slice(2);
+if(!xmlPath || !/^[a-z][a-z0-9_]{1,49}$/.test(id)||!/^\d+\.\d+\.\d+$/.test(version)||!title.trim()) throw Error("node sign.cjs KEY_PATH REPORT_ID VERSION TITLE TEMPLATE_XML");
+const key=fs.readFileSync(keyPath);
+const pub=JSON.parse(fs.readFileSync("tools.js","utf8").match(/const pub=(.*);/)[1]);
+const arch=fs.readFileSync(xmlPath,"utf8").trim();
+if(!arch.startsWith('<t t-name="gpa_tools.'+id+'" data-gpa-version="'+version+'">')||!arch.endsWith("</t>"))throw Error("Template name or version mismatch");
+const payload=JSON.stringify({version,odoo:20,report:id,title,arch});
+const signature=crypto.sign("sha256",Buffer.from(payload),{key,dsaEncoding:"ieee-p1363"});
+if(!crypto.verify("sha256",Buffer.from(payload),{key:crypto.createPublicKey({key:pub,format:"jwk"}),dsaEncoding:"ieee-p1363"},signature))throw Error("Wrong release key");
+fs.writeFileSync(id==="internal_journal_entry"?"gpa20.json":id+".report.json",JSON.stringify({payload,signature:signature.toString("base64")}));

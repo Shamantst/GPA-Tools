@@ -1,0 +1,116 @@
+<t t-name="gpa_tools.internal_journal_entry" data-gpa-version="1.0.1">
+    <t t-call="web.html_container">
+        <t t-foreach="docs" t-as="o">
+            <t t-set="company" t-value="o.company_id"/>
+            <t t-call="web.internal_layout">
+                <div class="page">
+                    <h2>Internal Journal Entry</h2>
+
+                    <h3>
+                        <span t-field="o.name"/>
+                    </h3>
+
+                    <table class="table table-sm table-borderless">
+                        <tbody>
+                            <tr>
+                                <td>
+                                    <strong>Company:</strong>
+                                    <span t-field="o.company_id.name"/>
+                                </td>
+                                <td>
+                                    <strong>Date:</strong>
+                                    <span t-field="o.date"/>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td>
+                                    <strong>Journal:</strong>
+                                    <span t-field="o.journal_id.name"/>
+                                </td>
+                                <td>
+                                    <strong>Status:</strong>
+                                    <span t-field="o.state"/>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td colspan="2">
+                                    <strong>Reference:</strong>
+                                    <span t-field="o.ref"/>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+
+                    <p>
+                        <strong>Currency:</strong>
+                        <span t-field="o.company_id.currency_id.name"/>
+                    </p>
+
+                    <table class="table table-sm" style="width:100%; font-size:11px;">
+                        <thead style="display:table-header-group;">
+                            <tr>
+                                <th>Account</th>
+                                <th>Partner</th>
+                                <th>Label</th>
+                                <th class="text-end">Debit</th>
+                                <th class="text-end">Credit</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <t t-foreach="o.line_ids" t-as="line">
+                                <tr t-if="line.account_id" style="page-break-inside:avoid;">
+                                    <td style="width:25%;">
+                                        <span t-field="line.account_id.code"/>
+                                        <br/>
+                                        <span t-field="line.account_id.name"/>
+                                    </td>
+                                    <td style="width:17%;">
+                                        <span t-field="line.partner_id.name"/>
+                                    </td>
+                                    <td style="width:30%; word-wrap:break-word;">
+                                        <span t-field="line.name"/>
+                                    </td>
+                                    <td class="text-end" style="width:14%; white-space:nowrap;">
+                                        <span t-field="line.debit" t-options="{'widget': 'monetary', 'display_currency': o.company_id.currency_id}"/>
+                                    </td>
+                                    <td class="text-end" style="width:14%; white-space:nowrap;">
+                                        <span t-field="line.credit" t-options="{'widget': 'monetary', 'display_currency': o.company_id.currency_id}"/>
+                                    </td>
+                                </tr>
+                            </t>
+
+                            <tr style="font-weight:bold; border-top:2px solid #333;">
+                                <td colspan="3">Total</td>
+                                <td class="text-end" style="white-space:nowrap;">
+                                    <span t-out="sum(o.line_ids.mapped('debit'))" t-options="{'widget': 'monetary', 'display_currency': o.company_id.currency_id}"/>
+                                </td>
+                                <td class="text-end" style="white-space:nowrap;">
+                                    <span t-out="sum(o.line_ids.mapped('credit'))" t-options="{'widget': 'monetary', 'display_currency': o.company_id.currency_id}"/>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+
+                    <table class="table table-borderless" style="margin-top:50px; width:100%; page-break-inside:avoid;">
+                        <tbody>
+                            <tr>
+                                <td style="width:33%;">
+                                    <strong>Prepared by</strong>
+                                    <p>____________________</p>
+                                </td>
+                                <td style="width:33%;">
+                                    <strong>Checked by</strong>
+                                    <p>____________________</p>
+                                </td>
+                                <td style="width:34%;">
+                                    <strong>Approved by</strong>
+                                    <p>____________________</p>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </t>
+        </t>
+    </t>
+</t>
