@@ -1,7 +1,7 @@
 from pathlib import Path
 import json, zipfile, xml.etree.ElementTree as ET
 import ast
-files = {"__manifest__.py":"__manifest__.py","report.xml":"report.xml",
+files = {"static/src/tile.css":"tile.css","__manifest__.py":"__manifest__.py","report.xml":"report.xml",
          "static/src/tools.js":"tools.js","static/description/icon.png":"icon.png"}
 ast.literal_eval(Path("__manifest__.py").read_text())
 root=ET.parse("report.xml")
@@ -19,4 +19,5 @@ with zipfile.ZipFile("gpa_tools.zip","w",zipfile.ZIP_DEFLATED) as z:
             ET.fromstring(xml)
             z.writestr("gpa_tools/report.xml",xml)
         else: z.write(source,"gpa_tools/"+target)
+
 

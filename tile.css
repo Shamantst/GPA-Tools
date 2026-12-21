@@ -1,0 +1,6 @@
+.o_app[data-menu-xmlid="gpa_tools.root"] img.o_app_icon {
+    object-fit: contain !important;
+    object-position: center;
+    background-color: #333366;
+    padding: 3px;
+}
