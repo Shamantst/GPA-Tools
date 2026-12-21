@@ -6,7 +6,7 @@ files = {"static/src/tile.css":"tile.css","__manifest__.py":"__manifest__.py","r
 ast.literal_eval(Path("__manifest__.py").read_text())
 root=ET.parse("report.xml")
 assert root.find("menuitem").get("web_icon")=="gpa_tools,static/description/icon.png"
-js=Path("tools.js").read_text()
+js=Path("tools.js").read_text(encoding="utf-8")
 ET.fromstring(js.split("xml`")[1].split("`")[0])
 assert "icon.png" not in js
 with zipfile.ZipFile("gpa_tools.zip","w",zipfile.ZIP_DEFLATED) as z:

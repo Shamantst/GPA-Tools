@@ -2,7 +2,7 @@
 
 Download [gpa_tools.zip](./gpa_tools.zip) and import it in Apps with developer mode enabled. Leave Force init off for upgrades. Refresh Odoo and open GPA Tools as an administrator. Accounting is required.
 
-The ZIP contains the connector, home tile and dashboard. Templates come from this repository. Open the app to check for updates, review the plan, then select **Update all**. Reopen saved journal entries after changing Print. Database records and credentials are not sent to GitHub.
+The ZIP contains the connector, home tile and dashboard. Templates come from this repository. Open **Reports** to add or delete individual reports. Open **Settings** to check for updates, review changes, select **Update all** or view update history. Reopen saved journal entries after changing Print. Database records and credentials are not sent to GitHub.
 
 ## Manage reports for connected databases
 
@@ -10,11 +10,11 @@ Edit [features.json](./features.json) on main. Set the print value for each repo
 
 | Value | Result after an administrator applies updates |
 | --- | --- |
-| local | Install or update the report. Each database controls Print using Add or Remove. New reports start hidden. |
-| on | Install or update and show in Print. |
+| local | Choose Add report to install and enable a report. Delete report requires confirmation and removes its action and template. Update all leaves uninstalled reports alone. |
+| on | Update installed reports and show them in Print. |
 | off | Hide from Print without deleting the report or touching entries. Keep the row and signed file so databases that skipped a release can catch up. |
 
-Omitting a row stops managing it. It does not remove existing bindings. A database must open the app and apply changes. GitHub caching may delay a change. Updates replace local edits to the selected GPA templates. Changes across reports are sequential. If a step fails, check again before retrying. History is local to the browser.
+Omitting a row stops managing it. It does not remove existing bindings. A database must open the app and apply changes. GitHub caching may delay a change. Updates replace local edits to the selected GPA templates. Changes across reports are sequential. If a step fails, check again before retrying. New history lasts until Odoo reloads.
 
 ## Publish a new journal PDF
 
@@ -30,4 +30,4 @@ For internal_journal_entry, the signed filename is gpa20.json. Increment the ver
 
 ## Build
 
-Run python build.py from this directory to build the ZIP. The build places the original logo on the Odoo home tile and creates the empty module initializer. Run node test.cjs for the mock update tests. Only account.move PDF reports are supported. New feature types or changes to connector code require an upgraded ZIP. Unbinding is reversible. Separately created reports can remain after uninstall. Test on a duplicate database first.
+Run python build.py from this directory to build the ZIP. The build places the original logo on the Odoo home tile and creates the empty module initializer. Run node test.cjs for the mock update tests. Only account.move PDF reports are supported. New feature types or changes to connector code require an upgraded ZIP. Unbinding is reversible. GPA-created actions and views receive gpa_tools external IDs for Odoo module cleanup. Uninstall does not clear previous browser storage, downloaded PDFs, GitHub files or unrelated records. Conflicting external IDs block operations. On partial failure, check again before retrying. Test on a duplicate database first.

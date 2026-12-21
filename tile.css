@@ -53,3 +53,19 @@
 .gpa-page .gp-notice{font-weight:bold;color:#de9e39}
 .gpa-page .gp-spin{animation:gpaRotate 1s linear infinite}
 @keyframes gpaRotate{to{transform:rotate(360deg)}}
+.gpa-page .gp-confirm{border:1px solid #dc626b88;border-radius:12px;padding:18px;margin-top:20px;background:#cd394610}
+.gpa-page .gp-btn.gp-danger{color:white;background:#ae2737}
+.gpa-page .gp-btn.gp-danger:hover:not(:disabled){background:#911e30}
+.gpa-page .gp-btn.gp-remove{border-color:#dc626b88}
+.gpa-page .gpa-wrap{padding-top:32px}
+.gpa-page .gp-top h2,.gpa-page .gpa-wrap>h2:first-child{margin:0 0 16px;font-size:22px}
+.gpa-page .gp-top h2{margin:0}
+.gpa-page .gp-data{margin:16px 0 0 62px;padding-top:11px;gap:8px;font-size:10px;line-height:1.35}
+.gpa-page .gp-data b{font-size:11px;font-weight:600;margin-top:2px}
+.gpa-page .gp-report{padding-bottom:16px}
+.gpa-page .gp-wait{position:absolute;inset:0;z-index:20;display:flex;align-items:center;justify-content:center;gap:12px;background:rgba(21,24,39,.78);color:#fff;font-weight:600;backdrop-filter:blur(3px);animation:gpShow .16s ease-out}
+.gpa-page{position:relative}
+.gpa-page .gp-wheel{width:24px;height:24px;border:3px solid #ffffff55;border-top-color:#ffca45;border-radius:50%;animation:gpaRotate .75s linear infinite}
+@keyframes gpShow{from{opacity:0}to{opacity:1}}
+@media(prefers-reduced-motion:reduce){.gpa-page .gp-wheel,.gpa-page .gp-wait,.gpa-page .gp-spin{animation:none}}
+@media(max-width:520px){.gpa-page .gp-title{flex-wrap:nowrap}.gpa-page .gp-doc{flex-shrink:0;width:36px;height:40px}.gpa-page .gp-data{margin-left:50px}}

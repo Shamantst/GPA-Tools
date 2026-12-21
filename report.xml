@@ -1,1 +1,8 @@
-<odoo><record id="dashboard" model="ir.actions.client"><field name="name">GPA Tools</field><field name="tag">gpa_tools.dashboard</field></record><menuitem id="root" web_icon="gpa_tools,static/description/icon.png" name="GPA Tools" action="dashboard" groups="base.group_system" sequence="95"/><record id="root" model="ir.ui.menu"><field name="web_icon_data" type="base64" file="gpa_tools/static/description/icon.png"/></record></odoo>
+<odoo><record id="dashboard" model="ir.actions.client"><field name="name">GPA Tools</field><field name="tag">gpa_tools.dashboard</field></record><menuitem id="root" web_icon="gpa_tools,static/description/icon.png" name="GPA Tools" groups="base.group_system" sequence="95"/><record id="root" model="ir.ui.menu"><field name="action" eval="False"/><field name="web_icon_data" type="base64" file="gpa_tools/static/description/icon.png"/></record>
+ <record id="settings_action" model="ir.actions.client">
+  <field name="name">GPA Tools Settings</field>
+  <field name="tag">gpa_tools.settings</field>
+ </record>
+ <menuitem id="reports_menu" name="Reports" parent="root" action="dashboard" sequence="10" groups="base.group_system"/>
+ <menuitem id="settings_menu" name="Settings" parent="root" action="settings_action" sequence="20" groups="base.group_system"/>
+</odoo>
