@@ -22,26 +22,41 @@ async function release(entry){
  return {...p,title:name===primary?"Internal Journal Entry":p.title,mode:entry.print};
 }
 class Tools extends Component {
- static template=xml`<div class="o_action p-4 overflow-auto"><div class="container py-4" style="max-width:880px">
- <div class="text-uppercase text-muted mb-2">GPA Tools / Odoo 20</div><h1>Report updates</h1>
- <div class="d-flex gap-2 my-3">
- <button class="btn btn-primary" t-on-click="this.check" t-att-disabled="this.s.busy">Check for updates</button>
- <button class="btn btn-success" t-on-click="this.apply" t-att-disabled="this.s.busy || !this.s.ready">Update all</button></div>
- <p role="status" t-esc="this.s.message"/>
- <div t-foreach="this.s.rows" t-as="row" t-key="row.report" class="card mb-3 p-4">
- <h3 t-esc="row.title"/><p t-esc="row.info"/><strong t-esc="row.plan"/>
- <div class="mt-2" t-if="row.mode === 'local' and row.action">
- <button class="btn btn-secondary" t-on-click="() => this.toggle(row.report)" t-att-disabled="this.s.busy"><t t-esc="row.bound ? 'Remove from Print' : 'Add to Print'"/></button></div></div>
- <h4 class="mt-4">Update history on this browser</h4><p t-esc="this.s.history || 'No updates recorded.'"/>
+ static template=xml`<div class="o_action overflow-auto gpa-page"><div class="gpa-wrap">
+ <div class="gp-flex gp-top"><div>
+ <div class="gp-kicker">GPA Tools <span> / </span> Odoo 20</div>
+ <h1>Report center</h1></div>
+ <div class="gp-buttons">
+ <button class="gp-btn" t-on-click="this.check" t-att-disabled="this.s.busy"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" t-att-class="this.s.busy ? 'gp-spin' : ''" ><path d="M20 11a8 8 0 1 0-2 7 M20 5v6h-6"/></svg>Check for updates</button>
+ <button class="gp-btn gp-primary" t-on-click="this.apply" t-att-disabled="this.s.busy || !this.s.ready"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" ><path d="M12 3v12m-5-5 5 5 5-5 M4 16v4h16v-4"/></svg>Update all</button></div></div>
+ <div class="gp-status" role="status" t-att-class="this.s.failed ? 'gp-error' : this.s.ready ? 'gp-pending' : ''">
+ <span t-if="this.s.failed or this.s.ready or this.s.busy" class="gp-notice">!</span><t t-else=""><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="gp-check"><path d="M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0 M8 12l3 3 5-6"/></svg></t>
+ <strong t-esc="this.s.busy ? 'Working…' : this.s.message"/>
+ <span t-if="this.s.checked">Last checked <t t-esc="this.s.checked"/></span></div>
+ <h2>Journal reports <small t-esc="this.s.rows.length"/></h2>
+ <div t-foreach="this.s.rows" t-as="row" t-key="row.report" class="gp-panel gp-report">
+ <div class="gp-flex"><div class="gp-title"><div class="gp-doc"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" ><path d="M5 2h9l5 5v15H5z M14 2v6h5 M9 12h6M9 16h6"/></svg></div>
+ <div><h3 t-esc="row.title"/><span class="gp-muted">Accounting · PDF</span></div></div>
+ <div class="gp-buttons">
+ <span class="gp-tag" t-att-class="row.bound ? 'gp-active' : ''"><span class="gp-dot"/><t t-esc="row.bound ? 'In Print menu' : 'Hidden from Print'"/></span>
+ <button t-if="row.mode === 'local' and row.action" class="gp-btn" t-att-class="row.bound ? 'gp-remove' : 'gp-primary'" t-on-click="() => this.toggle(row.report)" t-att-disabled="this.s.busy"><t t-if="row.bound"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" ><path d="M5 12h14"/></svg></t><t t-else=""><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" ><path d="M5 12h14 M12 5v14"/></svg></t><t t-esc="row.bound ? 'Remove from Print' : 'Add to Print'"/></button></div></div>
+ <div class="gp-data"><div>Installed version<b t-esc="row.versionNow || 'Not installed'"/></div><div>Latest version<b t-esc="row.version"/></div><div>Print settings<b t-esc="row.mode === 'local' ? 'This database' : 'GitHub · '+row.mode"/></div></div>
+ <div class="gp-plan" t-if="row.plan"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" ><path d="M3 12h17m-6-6 6 6-6 6"/></svg> <t t-esc="row.plan"/></div></div>
+ <h2><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" ><path d="M3 11a9 9 0 1 1 2 7M3 5v6h6M12 7v6l3 2"/></svg> Update history</h2>
+ <div class="gp-panel gp-log"><div t-if="!this.s.history" class="gp-muted">No updates recorded on this browser.</div>
+ <div class="gp-event" t-foreach="this.events" t-as="item" t-key="item_index">
+ <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="gp-check"><path d="M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0 M8 12l3 3 5-6"/></svg><b t-esc="item[1]"/><span t-esc="item[2]"/><time t-esc="item[0]"/></div></div>
+ <p class="gp-foot" t-if="this.s.history">History is saved on this browser only.</p>
  </div></div>`;
+ get events(){return this.s.history.split(" | ").filter(Boolean).map(x=>x.split(" · "));}
  orm=useService("orm");
- s=proxy({busy:false,rows:[],ready:false,message:"",history:""});
+ s=proxy({busy:false,failed:false,checked:"",rows:[],ready:false,message:"",history:""});
  catalog=[];
  mountedHook=onMounted(()=>this.run(async()=>{this.s.history=localStorage.getItem("gpa20.history")||"";await this.sync();}));
  async run(fn){
   if(this.s.busy)return;
-  this.s.busy=true;this.s.message="";
-  try{await fn();}catch(e){this.s.ready=false;this.s.message=e.data?.message||e.message||String(e);}
+  this.s.busy=true;this.s.failed=false;this.s.message="";
+  try{await fn();}catch(e){this.s.failed=true;this.s.ready=false;this.s.message=e.data?.message||e.message||String(e);}
   finally{this.s.busy=false;}
  }
  async inspect(p){
@@ -71,7 +86,7 @@ class Tools extends Component {
   const next=await Promise.all(f.reports.map(release));
   this.catalog=next;
   await this.refresh();
-  this.s.message=!this.catalog.length?"No reports in the GitHub catalog.":this.s.ready?"Review changes below. Updating templates replaces local edits.":"Up to date.";
+  this.s.checked=new Date().toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"});this.s.message=!this.catalog.length?"No reports in the GitHub catalog.":this.s.ready?"Review changes below. Updating templates replaces local edits.":"All reports are up to date.";
  }
  async setPrint(row,on){
   let binding=false;
@@ -113,4 +128,5 @@ class Tools extends Component {
  });}
 }
 registry.category("actions").add("gpa_tools.dashboard",Tools);
+
 

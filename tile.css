@@ -6,3 +6,50 @@
     padding: 10px !important;
     box-sizing: border-box;
 }
+.o_menu_toggle img.o_menu_brand_icon[alt="GPA Tools"] {
+ object-fit:contain!important; width:30px!important; height:30px!important; padding:4px!important;
+ border-radius:50%!important; background-color:white!important; top:calc(50% - 15px);
+}
+.gpa-page{--line:color-mix(in srgb,currentColor 15%,transparent);--faint:color-mix(in srgb,currentColor 4%,transparent);--muted:color-mix(in srgb,currentColor 72%,transparent);display:block!important}
+.gpa-wrap{max-width:1040px;margin:auto;padding:clamp(24px,5vw,64px) 24px 48px;font-size:14px}
+.gpa-page .gp-flex,.gpa-page .gp-buttons,.gpa-page .gp-title,.gpa-page .gp-status,.gpa-page .gp-event{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.gpa-page .gp-flex{justify-content:space-between;gap:20px}
+.gpa-page .gp-kicker{font-size:11px;letter-spacing:1.6px;text-transform:uppercase;font-weight:700;color:var(--muted)}
+.gpa-page .gp-kicker span{margin:0 6px}
+.gpa-page h1{font-size:clamp(29px,4vw,38px);font-weight:700;letter-spacing:-1px;margin:6px 0 0}
+.gpa-page h2{display:flex;align-items:center;gap:9px;font-size:18px;font-weight:650;margin:32px 0 14px}
+.gpa-page h2 small{background:var(--faint);border:1px solid var(--line);padding:2px 8px;border-radius:8px;font-size:12px}
+.gpa-page h3{font-size:19px;font-weight:650;margin:0 0 5px}
+.gpa-page .gp-btn{display:inline-flex;align-items:center;justify-content:center;gap:9px;border:1px solid var(--line);background:var(--faint);color:inherit;min-height:40px;padding:8px 16px;border-radius:9px;font-size:14px;font-weight:600;transition:background .15s}
+.gpa-page .gp-btn:hover:not(:disabled){background:color-mix(in srgb,currentColor 12%,transparent)}
+.gpa-page .gp-btn:focus-visible{outline:3px solid #9996ff;outline-offset:3px}
+.gpa-page .gp-btn.gp-primary{background:#5650bc;color:white;border-color:transparent}
+.gpa-page .gp-btn.gp-primary:hover:not(:disabled){background:#453da7}
+.gpa-page .gp-btn:disabled{opacity:.6;cursor:not-allowed}
+.gpa-page .gp-remove:hover:not(:disabled){background:#b237421f;border-color:#dc626b}
+.gpa-page .gp-status{margin-top:24px;padding:15px 18px;border:1px solid #26b48844;background:#26b48810;border-radius:12px;gap:10px}
+.gpa-page .gp-status i,.gpa-page .gp-event i,.gpa-page .gp-active i{color:#26b488;font-size:17px}
+.gpa-page .gp-status span,.gpa-page time{margin-left:auto;color:var(--muted);font-size:13px}
+.gpa-page .gp-error,.gpa-page .gp-pending{background:#eda93414;border-color:#eda93466}
+.gpa-page .gp-error i,.gpa-page .gp-pending i{color:#dd9522}
+.gpa-page .gp-panel{background:var(--faint);border:1px solid var(--line);border-radius:16px;padding:24px}
+.gpa-page .gp-report{margin-bottom:14px}
+.gpa-page .gp-doc{display:grid;place-items:center;width:48px;height:50px;background:#393664;color:#ffca45;border-radius:12px;font-size:23px}
+.gpa-page .gp-muted,.gpa-page .gp-foot{color:var(--muted);font-size:13px}
+.gpa-page .gp-tag{display:inline-flex;align-items:center;gap:7px;font-size:13px;font-weight:600;background:var(--faint);padding:6px 11px;border-radius:20px}
+.gpa-page .gp-active{background:#26b4881c}
+.gpa-page .gp-tag i{font-size:8px}
+.gpa-page .gp-data{border-top:1px solid var(--line);margin-top:22px;padding-top:18px;display:grid;grid-template-columns:repeat(3,1fr);gap:12px;font-size:13px}
+.gpa-page .gp-data div{color:var(--muted)}
+.gpa-page .gp-data b{display:block;margin-top:5px;font-size:15px;color:var(--body-color,inherit);font-variant-numeric:tabular-nums}
+.gpa-page .gp-plan{padding-top:14px;font-weight:600}
+.gpa-page .gp-log{padding:18px 22px}
+.gpa-page .gp-event+.gp-event{border-top:1px solid var(--line);margin-top:14px;padding-top:14px}
+.gpa-page .gp-foot{margin:10px 2px}
+@media(max-width:640px){.gpa-page .gp-wrap{padding:24px 15px}.gpa-page .gp-panel{padding:16px}.gpa-page .gp-data{grid-template-columns:1fr 1fr}.gpa-page .gp-status span,.gpa-page time{margin-left:0}.gpa-page .gp-buttons{gap:8px}.gpa-page .gp-btn{padding:8px 11px}.gpa-page .gp-tag{padding:6px 8px}}
+.gpa-page .gp-check{color:#24b68d}
+.gpa-page .gp-dot{width:7px;height:7px;border-radius:50%;background:currentColor}
+.gpa-page .gp-active .gp-dot{background:#24b68d}
+.gpa-page .gp-notice{font-weight:bold;color:#de9e39}
+.gpa-page .gp-spin{animation:gpaRotate 1s linear infinite}
+@keyframes gpaRotate{to{transform:rotate(360deg)}}
