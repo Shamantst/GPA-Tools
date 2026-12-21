@@ -2,7 +2,7 @@
 
 Download [gpa_tools.zip](./gpa_tools.zip) and import it in Apps with developer mode enabled. Leave Force init off for upgrades. Refresh Odoo and open GPA Tools as an administrator. Accounting is required.
 
-The ZIP contains the connector, home tile and dashboard. Templates come from this repository. Open **Reports** to add or delete individual reports. Open **Settings** to check for updates, review changes, select **Update all** or view update history. Reopen saved journal entries after changing Print. Database records and credentials are not sent to GitHub.
+The ZIP contains the connector, home tile and dashboard. Templates come from this repository. Open **Home** to add or delete individual reports. Open **Settings** to check for updates, review changes, select **Update all** or view update history. Reopen saved journal entries after changing Print. Database records and credentials are not sent to GitHub.
 
 ## Manage reports for connected databases
 
@@ -31,3 +31,15 @@ For internal_journal_entry, the signed filename is gpa20.json. Increment the ver
 ## Build
 
 Run python build.py from this directory to build the ZIP. The build places the original logo on the Odoo home tile and creates the empty module initializer. Run node test.cjs for the mock update tests. Only account.move PDF reports are supported. New feature types or changes to connector code require an upgraded ZIP. Unbinding is reversible. GPA-created actions and views receive gpa_tools external IDs for Odoo module cleanup. Uninstall does not clear previous browser storage, downloaded PDFs, GitHub files or unrelated records. Conflicting external IDs block operations. On partial failure, check again before retrying. Test on a duplicate database first.
+
+## App updates
+
+After installing 1.2.0 or newer, open Settings and use Check for updates and Update app. An administrator with module import access is required. Save other work before updating. Odoo reloads after the import. Report updates remain separate.
+
+To publish a compatible UI, menu or code change, increase appVersion in tools.js and the manifest version, then run the following from the repository root.
+
+    python build.py
+    node test.cjs
+    node sign-app.cjs /secure/path/signing.pem "Release notes"
+
+Publish the changed source, gpa_tools.zip and app20.json together. Never upload the private key. Editing source alone does not deploy a release. Keep the current signing key outside the checkout. Do not replace the public key without a migration plan. Only Odoo Online compatible data modules are supported.

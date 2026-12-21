@@ -5,6 +5,15 @@ import { Component, xml, proxy, onMounted } from "@odoo/owl";
 const id="gpa_tools.internal_journal_entry";
 const pub={"kty":"EC","x":"G72R-sVybbFBTZQEyPdwjMvNysBMPhviswj98BMEFNs","y":"CNeFOfKuxxZJbMpwZyEHdB33wJd4LNXiWHm19V5HhuA","crv":"P-256"};
 const base="https://raw.githubusercontent.com/Shamantst/GPA-Tools/main/";
+const appVersion="1.2.1";
+async function appRelease(){
+ const {payload,signature}=await getFile("app20.json");
+ const k=await crypto.subtle.importKey("jwk",pub,{name:"ECDSA",namedCurve:"P-256"},false,["verify"]);
+ if(!await crypto.subtle.verify({name:"ECDSA",hash:"SHA-256"},k,Uint8Array.from(atob(signature),x=>x.charCodeAt(0)),new TextEncoder().encode(payload)))throw Error("Invalid app signature");
+ const p=JSON.parse(payload);
+ if(p.module!=="gpa_tools"||p.odoo!==20||!/^\d+\.\d+\.\d+$/.test(p.version)||!/^[a-f0-9]{64}$/.test(p.sha256))throw Error("Incompatible app release");
+ return p;
+}
 const primary="internal_journal_entry";
 async function getFile(file){
  const r=await fetch(base+file,{cache:"no-store",credentials:"omit",referrerPolicy:"no-referrer",signal:AbortSignal.timeout(18000)});
@@ -23,9 +32,15 @@ async function release(entry){
 }
 let historyLog="";
 class Tools extends Component {
- static template=xml`<div class="o_action overflow-auto gpa-page"><div class="gpa-wrap" t-att-aria-busy="this.s.busy ? 'true' : 'false'">
+ static template=xml`<div class="o_action overflow-auto gpa-page"><div class="gpa-wrap" t-att-class="this.settings ? '' : 'gp-home'" t-att-aria-busy="this.s.busy ? 'true' : 'false'">
  <div class="gp-wait" role="status" t-if="this.s.busy"><span class="gp-wheel" aria-hidden="true"/><span t-esc="this.s.task"/></div>
  <t t-if="this.settings">
+ <div class="gp-panel gp-flex">
+ <div><h3>GPA Tools</h3><span>Installed <b t-esc="this.version"/> · Latest <b t-esc="this.s.latestApp"/></span>
+ <p class="mb-0 mt-2" t-esc="this.s.appNote"/></div>
+ <button class="gp-btn gp-primary" t-att-disabled="this.s.busy || !this.s.upgrade" t-on-click="this.upgrade">Update app</button>
+ </div>
+ <div class="mt-4"/>
  <div class="gp-flex gp-top"><div><h2>Report updates</h2></div>
  <div class="gp-buttons">
  <button class="gp-btn" t-on-click="this.check" t-att-disabled="this.s.busy"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" t-att-class="this.s.busy ? 'gp-spin' : ''" ><path d="M20 11a8 8 0 1 0-2 7 M20 5v6h-6"/></svg>Check for updates</button>
@@ -46,27 +61,56 @@ class Tools extends Component {
  <p t-if="this.s.failed" class="gp-status gp-error" role="alert" t-esc="this.s.message"/>
 
  <p t-if="!this.s.busy and !this.s.failed and !this.s.rows.length">No reports available.</p>
- <h2>Journal reports <small t-esc="this.s.rows.length"/></h2>
+
  <div t-foreach="this.s.rows" t-as="row" t-key="row.report" class="gp-panel gp-report">
- <div class="gp-flex"><div class="gp-title"><div class="gp-doc"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" ><path d="M5 2h9l5 5v15H5z M14 2v6h5 M9 12h6M9 16h6"/></svg></div>
+ <div class="gp-flex"><div t-if="row.action or row.view" class="gp-buttons">
+
+ <button t-if="row.action or row.view" class="gp-btn gp-remove" t-on-click="() => this.ask(row.report)" t-att-disabled="this.s.busy">Delete report</button></div><div class="gp-title"><div class="gp-doc"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" ><path d="M5 2h9l5 5v15H5z M14 2v6h5 M9 12h6M9 16h6"/></svg></div>
  <div><h3 t-esc="row.title"/><span class="gp-muted">Accounting · PDF</span></div></div>
- <div class="gp-buttons">
- <span class="gp-tag" t-att-class="row.bound ? 'gp-active' : ''"><span class="gp-dot"/><t t-esc="row.bound ? 'In Print menu' : row.view ? 'Not in Print' : 'Not installed'"/></span>
- <button t-if="!row.bound and row.mode !== 'off'" class="gp-btn gp-primary" t-on-click="() => this.add(row.report)" t-att-disabled="this.s.busy"><t t-esc="row.action ? 'Add to Print' : 'Add report'"/></button>
- <button t-if="row.action or row.view" class="gp-btn gp-remove" t-on-click="() => this.ask(row.report)" t-att-disabled="this.s.busy">Delete report</button></div></div>
+ <span t-if="row.view" class="gp-tag" t-att-class="row.bound ? 'gp-active' : ''"><span class="gp-dot"/><t t-esc="row.bound ? 'In Print menu' : 'Not in Print'"/></span>
+ <button t-if="!row.bound and row.mode !== 'off'" class="gp-btn gp-primary gp-add" t-on-click="() => this.add(row.report)" t-att-disabled="this.s.busy"><t t-esc="row.action ? 'Add to Print' : 'Add report'"/></button>
+ </div>
  <div t-if="this.s.confirm === row.report" class="gp-confirm" role="alert">
  <h3>Delete <t t-esc="row.title"/>?</h3>
  <p>This permanently removes the report, its Print action and its template from this database, including local edits. Journal entries stay unchanged. You can add the GitHub version again.</p>
  <div class="gp-buttons"><button class="gp-btn" t-on-click="this.cancel" t-att-disabled="this.s.busy">Cancel</button>
  <button class="gp-btn gp-danger" t-on-click="() => this.remove(row.report)" t-att-disabled="this.s.busy">Delete permanently</button></div></div>
- <div class="gp-data"><div>Installed version<b t-esc="row.versionNow || 'Not installed'"/></div><div>Latest version<b t-esc="row.version"/></div><div>Print settings<b t-esc="row.mode === 'local' ? 'This database' : 'GitHub · '+row.mode"/></div></div>
+ <div class="gp-versions"><span>Installed version <b t-esc="row.versionNow || 'Not installed'"/></span><span aria-hidden="true">·</span><span>Latest version <b t-esc="row.version"/></span></div>
  <div class="gp-plan" t-if="row.plan"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" ><path d="M3 12h17m-6-6 6 6-6 6"/></svg> <t t-esc="row.plan"/></div></div>
  </t>
  </div></div>`;
+ get version(){return appVersion;}
  get settings(){return false;}
+ async checkApp(){
+  this.s.upgrade=false;
+  try{
+   const p=await appRelease();
+   this.s.latestApp=p.version;
+   this.s.upgrade=p.version.localeCompare(appVersion,"en",{numeric:true})>0;
+   this.s.appNote=this.s.upgrade?"Verified release · "+p.notes:"App is up to date.";
+   this.release=p;
+  }catch(e){this.s.appNote="App check failed. "+e.message;}
+ }
+ upgrade(){return this.run(async()=>{
+  if(!this.s.upgrade)return;
+  const p=await appRelease();
+  if(p.sha256!==this.release.sha256||p.version!==this.release.version)throw Error("Release changed. Check again.");
+  const r=await fetch(base+"gpa_tools.zip?v="+p.sha256,{cache:"no-store",credentials:"omit",referrerPolicy:"no-referrer",signal:AbortSignal.timeout(60000)});
+  if(!r.ok)throw Error("Installer download failed.");
+  const bytes=new Uint8Array(await r.arrayBuffer());
+  const digest=Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256",bytes)),x=>x.toString(16).padStart(2,"0")).join("");
+  if(digest!==p.sha256)throw Error("Installer does not match signed release. Try again later.");
+  let binary="";
+  for(let i=0;i<bytes.length;i+=8192)binary+=String.fromCharCode(...bytes.subarray(i,i+8192));
+  this.s.task="Installing GPA Tools…";
+  const [wizard]=await this.orm.create("base.import.module",[{module_file:btoa(binary),force:false,with_demo:false}]);
+  const result=await this.orm.call("base.import.module","import_module",[[wizard]]);
+  if(result?.type!=="ir.actions.act_url")throw Error("Check the installed version after refreshing Odoo.");
+  window.location.reload();
+ },"Verifying app update…");}
  get events(){return this.s.history.split(" | ").filter(Boolean).map(x=>x.split(" · "));}
  orm=useService("orm");
- s=proxy({confirm:"",busy:false,task:"Loading reports…",failed:false,checked:"",rows:[],ready:false,message:"",history:historyLog});
+ s=proxy({latestApp:"—",appNote:"",upgrade:false,confirm:"",busy:false,task:"Loading reports…",failed:false,checked:"",rows:[],ready:false,message:"",history:historyLog});
  catalog=[];
  mountedHook=onMounted(()=>this.run(async()=>{await this.sync();}));
  async run(fn,task="Loading reports…"){
@@ -99,6 +143,7 @@ class Tools extends Component {
  }
  check(){return this.run(()=>this.sync(),"Checking for updates…");}
  async sync(){
+  if(this.settings)await this.checkApp();
   const f=await getFile("features.json");
   if(f.odoo!==20||!Array.isArray(f.reports)||f.reports.length>25||new Set(f.reports.map(r=>r.id)).size!==f.reports.length)throw Error("Invalid Odoo 20 catalog");
   const next=await Promise.all(f.reports.map(release));
@@ -207,3 +252,4 @@ class Settings extends Tools {
  get settings(){return true;}
 }
 registry.category("actions").add("gpa_tools.settings",Settings);
+

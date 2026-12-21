@@ -3,6 +3,6 @@
   <field name="name">GPA Tools Settings</field>
   <field name="tag">gpa_tools.settings</field>
  </record>
- <menuitem id="reports_menu" name="Reports" parent="root" action="dashboard" sequence="10" groups="base.group_system"/>
+ <menuitem id="reports_menu" name="Home" parent="root" action="dashboard" sequence="10" groups="base.group_system"/>
  <menuitem id="settings_menu" name="Settings" parent="root" action="settings_action" sequence="20" groups="base.group_system"/>
 </odoo>
