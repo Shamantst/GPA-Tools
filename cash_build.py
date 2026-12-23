@@ -137,9 +137,25 @@ xml(rec('sheet_pdf','ir.ui.view',name='GPA Cash Count sheet',type='qweb',key='gp
 rec('print_count','ir.actions.report',name='Cash Count Report',model=head,report_name='gpa_cash_count.sheet_pdf',report_type='qweb-pdf',binding_model_id=ref('count'),binding_type='report')
 data=X.tostring(root,encoding='utf-8')
 X.fromstring(data)
-manifest={'name':'GPA Cash Count','version':'20.0.1.0.0','depends':['account','web','base_automation'],'license':'LGPL-3','data':['cash.xml']}
-with ZipFile('gpa_cash_count.zip','w',ZIP_DEFLATED) as z:
-    z.writestr(ZipInfo('gpa_cash_count/__init__.py'),'')
-    z.writestr(ZipInfo('gpa_cash_count/__manifest__.py'),repr(manifest))
-    z.writestr(ZipInfo('gpa_cash_count/cash.xml'),data)
+manifest={'name':'GPA Cash Count','version':'1.0.0','installable':True,'depends':['account','web','base_automation'],'license':'LGPL-3','data':['cash.xml']}
+def make_package(target):
+    # The legacy view syntax and delegation model differ before 18 and 17.
+    tree=X.fromstring(data)
+    if target<18:
+        for view_node in tree.iter('list'): view_node.tag='tree'
+        tree.find("record[@id='open_counts']/field[@name='view_mode']").text="tree,form,calendar,pivot,graph"
+    if target==16:
+        for rule in tree.findall("record[@model='base.automation']"):
+            action=tree.find("record[@id='run_"+rule.get('id')[5:]+"']")
+            action.remove(action.find("field[@name='base_automation_id']"))
+            tree.remove(action)
+            tree.insert(list(tree).index(rule),action)
+            X.SubElement(rule,"field",name="action_server_id",ref=action.get('id'))
+    filename='gpa_cash_count'+('' if target==20 else '_'+str(target))+'.zip'
+    with ZipFile(filename,'w',ZIP_DEFLATED) as z:
+        z.writestr(ZipInfo('gpa_cash_count/__init__.py'),'')
+        z.writestr(ZipInfo('gpa_cash_count/__manifest__.py'),repr(manifest))
+        z.writestr(ZipInfo('gpa_cash_count/cash.xml'),X.tostring(tree,encoding='utf-8'))
+    
 
+for target in (16,17,20):make_package(target)

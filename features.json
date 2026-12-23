@@ -1,5 +1,6 @@
 {
   "odoo": 20,
+  "series": [16,17,18,19,20],
   "reports": [
     { "id": "internal_journal_entry", "print": "local" }
   ]

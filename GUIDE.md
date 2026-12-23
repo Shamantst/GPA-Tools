@@ -1,4 +1,8 @@
-# GPA Tools for Odoo 20
+# GPA Tools 1.4.0 for Odoo 16–20
+
+One connector targets Odoo 16, 17, 18, 19 and 20, including 20.1. These are compatibility targets, not a guarantee. Use a duplicate first. The 1.4.0 build has local simulation and JavaScript transpilation checks only. Odoo 15 and older and unknown future versions are unsupported. The installer needs the Apps import mechanism, administrator access and Accounting. Hosting plans can restrict these capabilities.
+
+The connector reads the major version from the web session. The signed version list restricts eligible updates. Existing paths containing 20 remain for compatibility with earlier GPA Tools. Older versions use Owl 2 and revision-specific Cash Count views. Odoo 16 uses a different importer response and automation structure.
 
 Download [gpa_tools.zip](./gpa_tools.zip) and import it in Apps with developer mode enabled. Leave Force init off for upgrades. Refresh Odoo and open GPA Tools as an administrator. Accounting is required.
 
@@ -44,10 +48,15 @@ To publish a compatible UI, menu or code change, increase appVersion in tools.js
 
 Publish the changed source, gpa_tools.zip and app20.json together. Never upload the private key. Editing source alone does not deploy a release. Keep the current signing key outside the checkout. Do not replace the public key without a migration plan. Only Odoo Online compatible data modules are supported.
 
-## Cash Count preview for Odoo 20
+## Cash Count preview
 
 GPA Tools 1.3.0 adds an optional Cash Count card on Home. If an English Cash Count menu is visible, the card links to that existing action instead of offering a second installation. Check for renamed or hidden customizations before installing. Existing Studio data and numbering are never migrated. The optional add-on has its own lifecycle. Removing GPA Tools does not remove the separate cash count database tables.
 
 On a duplicate with Accounting and base_automation installed, select Install Cash Count and confirm. Accounting users can select a cash journal and date, count notes, record a custodian and witness, and print a count. Journal and date changes retrieve a snapshot of posted entries through that date on the journal's default account, including other journals sharing that account. Foreign accounts must contain only their own currency. The snapshot does not refresh after later ledger changes. Review each currency separately in analytics. The module creates no accounting entries. The sequence starts at CC:0001 independently of any Studio sequence.
 
 This is a preview with simulated automation tests. Validate installation, company isolation, PDF rendering and totals on a disposable copy before production. Back up records before uninstalling the cash module. To build and sign, run python cash_test.py then node sign-app.cjs /secure/path/signing.pem "Cash Count preview" cash. Publish gpa_cash_count.zip and cash20.json together. The signing key stays outside the repository.
+
+
+### Maintaining a multi-version release
+
+Run node test.cjs with each major argument 16 through 20. Build the connector and sign it as above. For the optional module, run python -B cash_test.py and sign each family using node sign-app.cjs KEY_PATH "Cash Count preview" cash FAMILY with FAMILY equal to 16, 17 or 20. The 20 family covers 18–20. Publish all signed metadata and matching ZIPs in the same commit. Never upload your key. Earlier installations with an incompatible manifest may need the portable connector manually imported once. Keep Force init off.

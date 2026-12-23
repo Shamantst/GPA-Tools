@@ -13,7 +13,7 @@ const orm={
  unlink:async(m,ids)=>{for(const id of ids){const i=tables[m].findIndex(x=>x.id===id);assert(i>=0);tables[m].splice(i,1);}},
  write:async(m,ids,v)=>Object.assign(tables[m][0],v)
 };
-const Tools=new Function("Component","xml","proxy","useService","onMounted","fetch","localStorage",js.slice(js.indexOf("const id="),js.indexOf("registry.category"))+"return Tools;")(class{},()=>{},x=>x,()=>orm,()=>{},async url=>({ok:true,json:async()=>url.endsWith("features.json")?catalog:envelope}),{setItem(){}});
+const Tools=new Function("session","useState","Component","xml","proxy","useService","onMounted","fetch","localStorage",js.slice(js.indexOf("const id="),js.indexOf("registry.category"))+"return Tools;")({server_version_info:[Number(process.argv[2]||20),0]},x=>x,class{},()=>{},Number(process.argv[2]||20)>=20?x=>x:undefined,()=>orm,()=>{},async url=>({ok:true,json:async()=>url.endsWith("features.json")?catalog:envelope}),{setItem(){}});
 (async()=>{
 const app=new Tools();
 await app.check();assert.equal(app.s.ready,true,app.s.message);

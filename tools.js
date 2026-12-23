@@ -1,17 +1,25 @@
 /** @odoo-module **/
 import { registry } from "@web/core/registry";
 import { useService } from "@web/core/utils/hooks";
-import { Component, xml, proxy, onMounted } from "@odoo/owl";
+import { session } from "@web/session";
+import { Component, xml, proxy, useState, onMounted } from "@odoo/owl";
 const id="gpa_tools.internal_journal_entry";
 const pub={"kty":"EC","x":"G72R-sVybbFBTZQEyPdwjMvNysBMPhviswj98BMEFNs","y":"CNeFOfKuxxZJbMpwZyEHdB33wJd4LNXiWHm19V5HhuA","crv":"P-256"};
 const base="https://raw.githubusercontent.com/Shamantst/GPA-Tools/main/";
-const appVersion="1.3.0";
+const appVersion="1.4.0";
+const major=Number.parseInt(String(session.server_version_info?.[0] || session.server_version || "").replace(/^saas[-~]/,""),10);
+const supported=[16,17,18,19,20];
+const cashSeries=major<18?major:20;
+const stateHook=typeof proxy==="function"?proxy:useState;
+function compatible(p){
+ return supported.includes(major) && (Array.isArray(p.series)?p.series.includes(major):p.odoo===major);
+}
 async function appRelease(cash=false){
- const {payload,signature}=await getFile(cash?"cash20.json":"app20.json");
+ const {payload,signature}=await getFile(cash?"cash"+cashSeries+".json":"app20.json");
  const k=await crypto.subtle.importKey("jwk",pub,{name:"ECDSA",namedCurve:"P-256"},false,["verify"]);
  if(!await crypto.subtle.verify({name:"ECDSA",hash:"SHA-256"},k,Uint8Array.from(atob(signature),x=>x.charCodeAt(0)),new TextEncoder().encode(payload)))throw Error("Invalid app signature");
  const p=JSON.parse(payload);
- if(p.module!==(cash?"gpa_cash_count":"gpa_tools")||p.odoo!==20||!/^\d+\.\d+\.\d+$/.test(p.version)||!/^[a-f0-9]{64}$/.test(p.sha256))throw Error("Incompatible app release");
+ if(p.module!==(cash?"gpa_cash_count":"gpa_tools")||!compatible(p)||!/^\d+\.\d+\.\d+$/.test(p.version)||!/^[a-f0-9]{64}$/.test(p.sha256))throw Error("Incompatible app release");
  return p;
 }
 const primary="internal_journal_entry";
@@ -27,7 +35,7 @@ async function release(entry){
  const k=await crypto.subtle.importKey("jwk",pub,{name:"ECDSA",namedCurve:"P-256"},false,["verify"]);
  if(!await crypto.subtle.verify({name:"ECDSA",hash:"SHA-256"},k,Uint8Array.from(atob(signature),x=>x.charCodeAt(0)),new TextEncoder().encode(payload)))throw Error("Invalid release signature");
  const p=JSON.parse(payload);
- if(p.odoo!==20||p.report!==name||!/^\d+\.\d+\.\d+$/.test(p.version)||!p.arch.startsWith('<t t-name="gpa_tools.'+name+'" data-gpa-version="'+p.version+'">'))throw Error("Incompatible report");
+ if(!compatible(p)||p.report!==name||!/^\d+\.\d+\.\d+$/.test(p.version)||!p.arch.startsWith('<t t-name="gpa_tools.'+name+'" data-gpa-version="'+p.version+'">'))throw Error("Incompatible report");
  return {...p,title:name===primary?"Internal Journal Entry":p.title,mode:entry.print};
 }
 let historyLog="";
@@ -36,7 +44,7 @@ class Tools extends Component {
  <div class="gp-wait" role="status" t-if="this.s.busy"><span class="gp-wheel" aria-hidden="true"/><span t-esc="this.s.task"/></div>
  <t t-if="this.settings">
  <div class="gp-panel gp-flex">
- <div><h3>GPA Tools</h3><span>Installed <b t-esc="this.version"/> · Latest <b t-esc="this.s.latestApp"/></span>
+ <div><h3>GPA Tools · Odoo <t t-esc="this.odooSeries"/></h3><span>Installed <b t-esc="this.version"/> · Latest <b t-esc="this.s.latestApp"/></span>
  <p class="mb-0 mt-2" t-esc="this.s.appNote"/></div>
  <button class="gp-btn gp-primary" t-att-disabled="this.s.busy || !this.s.upgrade" t-on-click="this.upgrade">Update app</button>
  </div>
@@ -68,7 +76,7 @@ class Tools extends Component {
  <button class="gp-btn gp-primary gp-add" t-on-click="this.cash" t-att-disabled="this.s.busy || this.s.cashState === 'unavailable'"><t t-esc="this.s.cashState === 'existing' ? 'Open Cash Count' : 'Install Cash Count'"/></button></div>
  <div class="gp-versions" t-esc="this.s.cashInfo"/>
  <div t-if="this.s.confirm === 'cash-install'" class="gp-confirm">
- <h3>Install GPA Cash Count?</h3><p>Preview for Odoo 20. Test in a duplicate database first. Adds cash count records, accounting menus, a sequence, automations and a PDF. It does not post journal entries.</p>
+ <h3>Install GPA Cash Count?</h3><p>Preview for Odoo 16–20. Test in a duplicate database first. Adds cash count records, accounting menus, a sequence, automations and a PDF. It does not post journal entries.</p>
  <div class="gp-buttons"><button class="gp-btn" t-on-click="this.cancel">Cancel</button><button class="gp-btn gp-primary" t-on-click="this.installCash" t-att-disabled="this.s.busy">Install preview</button></div></div>
  </div>
  <div t-foreach="this.s.rows" t-as="row" t-key="row.report" class="gp-panel gp-report">
@@ -108,7 +116,7 @@ class Tools extends Component {
  cash(){
   if(this.s.cashState==="existing"){
    const parts=String(this.cashMenu.action).split(",");
-   if(parts[0]==="ir.actions.act_window"&&Number.isInteger(Number(parts[1])))window.location.assign("/odoo/action-"+Number(parts[1]));
+   if(parts[0]==="ir.actions.act_window"&&Number.isInteger(Number(parts[1])))this.actions.doAction(Number(parts[1]));
    else this.s.cashInfo="Open Cash Count from Accounting.";
   }else if(this.s.cashState==="available")this.ask("cash-install");
  }
@@ -119,6 +127,7 @@ class Tools extends Component {
   const p=await appRelease(true);
   await this.installPackage(p);
  },"Verifying Cash Count…");}
+ get odooSeries(){return major || "unknown";}
  get version(){return appVersion;}
  get settings(){return false;}
  async checkApp(){
@@ -138,7 +147,8 @@ class Tools extends Component {
   await this.installPackage(p);
  },"Verifying app update…");}
  async installPackage(p){
-  const r=await fetch(base+p.module+".zip?v="+p.sha256,{cache:"no-store",credentials:"omit",referrerPolicy:"no-referrer",signal:AbortSignal.timeout(60000)});
+  const suffix=p.module==="gpa_cash_count" && major<18?"_"+major:"";
+  const r=await fetch(base+p.module+suffix+".zip?v="+p.sha256,{cache:"no-store",credentials:"omit",referrerPolicy:"no-referrer",signal:AbortSignal.timeout(60000)});
   if(!r.ok)throw Error("Installer download failed.");
   const bytes=new Uint8Array(await r.arrayBuffer());
   const digest=Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256",bytes)),x=>x.toString(16).padStart(2,"0")).join("");
@@ -146,14 +156,20 @@ class Tools extends Component {
   let binary="";
   for(let i=0;i<bytes.length;i+=8192)binary+=String.fromCharCode(...bytes.subarray(i,i+8192));
   this.s.task=p.module==="gpa_tools"?"Installing GPA Tools…":"Installing Cash Count…";
-  const [wizard]=await this.orm.create("base.import.module",[{module_file:btoa(binary),force:false,with_demo:false}]);
+  const values={module_file:btoa(binary),force:false};
+  if(major>=17)values.with_demo=false;
+  const [wizard]=await this.orm.create("base.import.module",[values]);
   const result=await this.orm.call("base.import.module","import_module",[[wizard]]);
-  if(result?.type!=="ir.actions.act_url")throw Error("Check the installed version after refreshing Odoo.");
+  if(major===16 && result?.type==="ir.actions.act_window"){
+   const [status]=await this.orm.read("base.import.module",[wizard],["import_message"]);
+   if(!status.import_message?.includes("Successfully imported module '"+p.module+"'"))throw Error(status.import_message||"Check import result in Apps.");
+  }else if(result?.type!=="ir.actions.act_url")throw Error("Check the installed version after refreshing Odoo.");
   window.location.reload();
  }
  get events(){return this.s.history.split(" | ").filter(Boolean).map(x=>x.split(" · "));}
  orm=useService("orm");
- s=proxy({cashState:"unavailable",cashInfo:"Checking Accounting…",latestApp:"—",appNote:"",upgrade:false,confirm:"",busy:false,task:"Loading reports…",failed:false,checked:"",rows:[],ready:false,message:"",history:historyLog});
+ actions=useService("action");
+ s=stateHook({cashState:"unavailable",cashInfo:"Checking Accounting…",latestApp:"—",appNote:"",upgrade:false,confirm:"",busy:false,task:"Loading reports…",failed:false,checked:"",rows:[],ready:false,message:"",history:historyLog});
  catalog=[];
  mountedHook=onMounted(()=>this.run(async()=>{await this.sync();}));
  async run(fn,task="Loading reports…"){
@@ -186,9 +202,10 @@ class Tools extends Component {
  }
  check(){return this.run(()=>this.sync(),"Checking for updates…");}
  async sync(){
+  if(!supported.includes(major))throw Error("This connector targets Odoo 16 through 20. Unsupported or unknown version.");
   if(this.settings)await this.checkApp();else await this.findCash();
   const f=await getFile("features.json");
-  if(f.odoo!==20||!Array.isArray(f.reports)||f.reports.length>25||new Set(f.reports.map(r=>r.id)).size!==f.reports.length)throw Error("Invalid Odoo 20 catalog");
+  if(!compatible(f)||!Array.isArray(f.reports)||f.reports.length>25||new Set(f.reports.map(r=>r.id)).size!==f.reports.length)throw Error("Incompatible report catalog");
   const next=await Promise.all(f.reports.map(release));
   this.cancel();this.catalog=next;
   await this.refresh();
