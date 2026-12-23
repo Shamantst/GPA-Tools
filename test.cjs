@@ -33,3 +33,4 @@ await app.add(name);assert.equal(refs.length,2,app.s.message);assert(app.s.rows[
 
 envelope.payload+=" ";await app.check();assert.match(app.s.message,/signature/);console.log("Mock tests passed");
 })();
+assert(!js.includes("t-esc="),"SaaS 20.1 requires t-out");

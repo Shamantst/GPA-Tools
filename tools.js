@@ -6,7 +6,7 @@ import { Component, xml, proxy, useState, onMounted } from "@odoo/owl";
 const id="gpa_tools.internal_journal_entry";
 const pub={"kty":"EC","x":"G72R-sVybbFBTZQEyPdwjMvNysBMPhviswj98BMEFNs","y":"CNeFOfKuxxZJbMpwZyEHdB33wJd4LNXiWHm19V5HhuA","crv":"P-256"};
 const base="https://raw.githubusercontent.com/Shamantst/GPA-Tools/main/";
-const appVersion="1.4.0";
+const appVersion="1.4.2";
 const major=Number.parseInt(String(session.server_version_info?.[0] || session.server_version || "").replace(/^saas[-~]/,""),10);
 const supported=[16,17,18,19,20];
 const cashSeries=major<18?major:20;
@@ -41,11 +41,11 @@ async function release(entry){
 let historyLog="";
 class Tools extends Component {
  static template=xml`<div class="o_action overflow-auto gpa-page"><div class="gpa-wrap" t-att-class="this.settings ? '' : 'gp-home'" t-att-aria-busy="this.s.busy ? 'true' : 'false'">
- <div class="gp-wait" role="status" t-if="this.s.busy"><span class="gp-wheel" aria-hidden="true"/><span t-esc="this.s.task"/></div>
+ <div class="gp-wait" role="status" t-if="this.s.busy"><span class="gp-wheel" aria-hidden="true"/><span t-out="this.s.task"/></div>
  <t t-if="this.settings">
  <div class="gp-panel gp-flex">
- <div><h3>GPA Tools · Odoo <t t-esc="this.odooSeries"/></h3><span>Installed <b t-esc="this.version"/> · Latest <b t-esc="this.s.latestApp"/></span>
- <p class="mb-0 mt-2" t-esc="this.s.appNote"/></div>
+ <div><h3>GPA Tools · Odoo <t t-out="this.odooSeries"/></h3><span>Installed <b t-out="this.version"/> · Latest <b t-out="this.s.latestApp"/></span>
+ <p class="mb-0 mt-2" t-out="this.s.appNote"/></div>
  <button class="gp-btn gp-primary" t-att-disabled="this.s.busy || !this.s.upgrade" t-on-click="this.upgrade">Update app</button>
  </div>
  <div class="mt-4"/>
@@ -55,26 +55,26 @@ class Tools extends Component {
  <button class="gp-btn gp-primary" t-on-click="this.apply" t-att-disabled="this.s.busy || !this.s.ready"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" ><path d="M12 3v12m-5-5 5 5 5-5 M4 16v4h16v-4"/></svg>Update all</button></div></div>
  <div class="gp-status" role="status" t-att-class="this.s.failed ? 'gp-error' : this.s.ready ? 'gp-pending' : ''">
  <span t-if="this.s.failed or this.s.ready or this.s.busy" class="gp-notice">!</span><t t-else=""><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="gp-check"><path d="M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0 M8 12l3 3 5-6"/></svg></t>
- <strong t-esc="this.s.busy ? 'Working…' : this.s.message"/>
- <span t-if="this.s.checked">Last checked <t t-esc="this.s.checked"/></span></div>
+ <strong t-out="this.s.busy ? 'Working…' : this.s.message"/>
+ <span t-if="this.s.checked">Last checked <t t-out="this.s.checked"/></span></div>
  <div t-foreach="this.s.rows" t-as="row" t-key="row.report" t-if="this.s.ready" class="gp-plan">
- <span t-if="row.plan"><b t-esc="row.title"/> · <t t-esc="row.plan"/></span></div>
+ <span t-if="row.plan"><b t-out="row.title"/> · <t t-out="row.plan"/></span></div>
  <h2><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" ><path d="M3 11a9 9 0 1 1 2 7M3 5v6h6M12 7v6l3 2"/></svg> Update history</h2>
  <div class="gp-panel gp-log"><div t-if="!this.s.history" class="gp-muted">No updates recorded in this session.</div>
  <div class="gp-event" t-foreach="this.events" t-as="item" t-key="item_index">
- <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="gp-check"><path d="M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0 M8 12l3 3 5-6"/></svg><b t-esc="item[1]"/><span t-esc="item[2]"/><time t-esc="item[0]"/></div></div>
+ <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="gp-check"><path d="M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0 M8 12l3 3 5-6"/></svg><b t-out="item[1]"/><span t-out="item[2]"/><time t-out="item[0]"/></div></div>
  <p class="gp-foot" t-if="this.s.history">History clears when you reload Odoo.</p>
  </t>
  <t t-else="">
- <p t-if="this.s.failed" class="gp-status gp-error" role="alert" t-esc="this.s.message"/>
+ <p t-if="this.s.failed" class="gp-status gp-error" role="alert" t-out="this.s.message"/>
 
 
 
  <div class="gp-panel gp-report">
  <div class="gp-flex"><div class="gp-title"><div class="gp-doc"><svg width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="2" y="5" width="20" height="14" rx="2"/><circle cx="12" cy="12" r="3"/><path d="M5 12h1m12 0h1"/></svg></div>
  <div><h3>Cash Count</h3><span class="gp-muted">Accounting · IQD, USD, EUR</span></div></div>
- <button class="gp-btn gp-primary gp-add" t-on-click="this.cash" t-att-disabled="this.s.busy || this.s.cashState === 'unavailable'"><t t-esc="this.s.cashState === 'existing' ? 'Open Cash Count' : 'Install Cash Count'"/></button></div>
- <div class="gp-versions" t-esc="this.s.cashInfo"/>
+ <button class="gp-btn gp-primary gp-add" t-on-click="this.cash" t-att-disabled="this.s.busy || this.s.cashState === 'unavailable'"><t t-out="this.s.cashState === 'existing' ? 'Open Cash Count' : 'Install Cash Count'"/></button></div>
+ <div class="gp-versions" t-out="this.s.cashInfo"/>
  <div t-if="this.s.confirm === 'cash-install'" class="gp-confirm">
  <h3>Install GPA Cash Count?</h3><p>Preview for Odoo 16–20. Test in a duplicate database first. Adds cash count records, accounting menus, a sequence, automations and a PDF. It does not post journal entries.</p>
  <div class="gp-buttons"><button class="gp-btn" t-on-click="this.cancel">Cancel</button><button class="gp-btn gp-primary" t-on-click="this.installCash" t-att-disabled="this.s.busy">Install preview</button></div></div>
@@ -83,17 +83,17 @@ class Tools extends Component {
  <div class="gp-flex"><div t-if="row.action or row.view" class="gp-buttons">
 
  <button t-if="row.action or row.view" class="gp-btn gp-remove" t-on-click="() => this.ask(row.report)" t-att-disabled="this.s.busy">Delete report</button></div><div class="gp-title"><div class="gp-doc"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" ><path d="M5 2h9l5 5v15H5z M14 2v6h5 M9 12h6M9 16h6"/></svg></div>
- <div><h3 t-esc="row.title"/><span class="gp-muted">Accounting · PDF</span></div></div>
- <span t-if="row.view" class="gp-tag" t-att-class="row.bound ? 'gp-active' : ''"><span class="gp-dot"/><t t-esc="row.bound ? 'In Print menu' : 'Not in Print'"/></span>
- <button t-if="!row.bound and row.mode !== 'off'" class="gp-btn gp-primary gp-add" t-on-click="() => this.add(row.report)" t-att-disabled="this.s.busy"><t t-esc="row.action ? 'Add to Print' : 'Add report'"/></button>
+ <div><h3 t-out="row.title"/><span class="gp-muted">Accounting · PDF</span></div></div>
+ <span t-if="row.view" class="gp-tag" t-att-class="row.bound ? 'gp-active' : ''"><span class="gp-dot"/><t t-out="row.bound ? 'In Print menu' : 'Not in Print'"/></span>
+ <button t-if="!row.bound and row.mode !== 'off'" class="gp-btn gp-primary gp-add" t-on-click="() => this.add(row.report)" t-att-disabled="this.s.busy"><t t-out="row.action ? 'Add to Print' : 'Add report'"/></button>
  </div>
  <div t-if="this.s.confirm === row.report" class="gp-confirm" role="alert">
- <h3>Delete <t t-esc="row.title"/>?</h3>
+ <h3>Delete <t t-out="row.title"/>?</h3>
  <p>This permanently removes the report, its Print action and its template from this database, including local edits. Journal entries stay unchanged. You can add the GitHub version again.</p>
  <div class="gp-buttons"><button class="gp-btn" t-on-click="this.cancel" t-att-disabled="this.s.busy">Cancel</button>
  <button class="gp-btn gp-danger" t-on-click="() => this.remove(row.report)" t-att-disabled="this.s.busy">Delete permanently</button></div></div>
- <div class="gp-versions"><span>Installed version <b t-esc="row.versionNow || 'Not installed'"/></span><span aria-hidden="true">·</span><span>Latest version <b t-esc="row.version"/></span></div>
- <div class="gp-plan" t-if="row.plan"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" ><path d="M3 12h17m-6-6 6 6-6 6"/></svg> <t t-esc="row.plan"/></div></div>
+ <div class="gp-versions"><span>Installed version <b t-out="row.versionNow || 'Not installed'"/></span><span aria-hidden="true">·</span><span>Latest version <b t-out="row.version"/></span></div>
+ <div class="gp-plan" t-if="row.plan"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" ><path d="M3 12h17m-6-6 6 6-6 6"/></svg> <t t-out="row.plan"/></div></div>
  </t>
  </div></div>`;
  async findCash(){
@@ -127,7 +127,7 @@ class Tools extends Component {
   const p=await appRelease(true);
   await this.installPackage(p);
  },"Verifying Cash Count…");}
- get odooSeries(){return major || "unknown";}
+ get odooSeries(){return major ? [major, session.server_version_info?.[1] || 0].join(".") : "unknown";}
  get version(){return appVersion;}
  get settings(){return false;}
  async checkApp(){
@@ -312,4 +312,5 @@ class Settings extends Tools {
  get settings(){return true;}
 }
 registry.category("actions").add("gpa_tools.settings",Settings);
+
 

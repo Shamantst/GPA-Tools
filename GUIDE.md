@@ -1,6 +1,6 @@
-# GPA Tools 1.4.0 for Odoo 16–20
+# GPA Tools 1.4.2 for Odoo 16–20
 
-One connector targets Odoo 16, 17, 18, 19 and 20, including 20.1. These are compatibility targets, not a guarantee. Use a duplicate first. The 1.4.0 build has local simulation and JavaScript transpilation checks only. Odoo 15 and older and unknown future versions are unsupported. The installer needs the Apps import mechanism, administrator access and Accounting. Hosting plans can restrict these capabilities.
+One connector targets Odoo 16, 17, 18, 19 and 20, including 20.1. These are compatibility targets, not a guarantee. Use a duplicate first. Home and Settings opened on SaaS 20.1 with 1.4.1. Versions 16–19 have local simulation and JavaScript transpilation checks only. Odoo 15 and older and unknown future versions are unsupported. The installer needs the Apps import mechanism, administrator access and Accounting. Hosting plans can restrict these capabilities.
 
 The connector reads the major version from the web session. The signed version list restricts eligible updates. Existing paths containing 20 remain for compatibility with earlier GPA Tools. Older versions use Owl 2 and revision-specific Cash Count views. Odoo 16 uses a different importer response and automation structure.
 
